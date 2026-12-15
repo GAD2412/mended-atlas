@@ -1,0 +1,35 @@
+# HANDOFF — THE MENDED ATLAS (live status)
+
+## Roles
+- **Gemini (agy)**: writes all game code, tools and art. Follows `GEMINI_PROMPT.md`, one milestone at a time, then stops.
+- **Claude**: manager and tester. Reviews each milestone, runs tests and Chrome play-throughs, pushes, bundles, checks, submits.
+
+## Fixed facts
+- Bounty `best-spot-the-difference-game-20261215-0400`. Entries close **2026-12-16 04:00Z = 11:00 ICT**. Blind round R3 cutoff **22:00Z = 05:00 ICT**.
+- Repo `GAD2412/mended-atlas` (public, MIT, `.makefun/owner.json` wallet 9opRAijyaD3QMEHTzYaivrcdVFw1PxpZsUTkduoMDjv2).
+- Kit: `~/makefun-kits/spot-diff-kit/best-spot-the-difference-game-20261215-0400-kit` (CLI `cli/makefun.mjs`).
+- Do not touch: `main.ts`, `serve.ts`, `vendor/makefun-game.ts`, `LICENSE`, `.makefun/`, `README.md`.
+- Screenshots: 3–4 JPEG in `screenshots/`, 1280×800, ≤256 KiB each, first by name = cover.
+- Submission policy: one baseline before 05:00 ICT if check passes (user approved). Any later submit or final pick only on the user's explicit go.
+
+## Commands
+```sh
+node serve.ts                                  # play at http://localhost:8080
+python3 tools/validate_pairs.py all            # pixel-level pair validation
+node --test tests/                             # unit tests
+MAKEFUN_OUTPUT_DIR=out node main.ts            # build dossier (run twice, compare)
+```
+
+## Milestones
+| # | Target ICT | Scope | Status |
+|---|---|---|---|
+| M0 | 00:30 | Repo, kit files, docs, bundle/check dry-run (Claude) | in progress |
+| G1 | 01:30 | Art plates 1–2 + pair tools + validator (Gemini) | pending |
+| G2 | 02:45 | Vertical slice plate 1 (Gemini) | pending |
+| G3 | 04:00 | Plates 3–6, atlas, modes, screenshots (Gemini) | pending |
+| B1 | 04:45 | Claude: test, push, bundle, check, submit baseline | pending |
+| G4+ | 10:15 | Review fix lists, screenshot package choice, final | pending |
+
+## Log
+| Time ICT | Milestone | Commit | Notes | Tests | Known defects |
+|---|---|---|---|---|---|
