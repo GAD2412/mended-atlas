@@ -50,7 +50,7 @@
       "type": "add",
       "label": "A woven basket of red apples appeared on the cobblestones",
       "edit_source": "plate1-edit1.png",
-      "mask": [[312, 616], [372, 614], [386, 650], [372, 696], [326, 698], [298, 668]]
+      "mask": [[312, 612], [374, 612], [392, 636], [386, 680], [362, 704], [274, 696], [274, 678], [298, 668], [302, 632]]
     },
     {
       "id": 7,
