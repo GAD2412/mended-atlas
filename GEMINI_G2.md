@@ -75,7 +75,7 @@ tests/*.test.js                  differencePool (seed determinism, counts), frac
 | # | Target | Scope |
 |---|---|---|
 | G1b | 00:50 | Plates 1–2: model-edit diffs, patch format, pools of 10, new validator passing, check sheets |
-| G2 | 02:40 | Vertical slice on plate 1 with Spreading Fracture, mend, markers, counter, meter, hint, lens, keyboard, completion card, Relaxed mode, tests passing |
+| G2 | 03:30 | Playable on plates 1 AND 2 with Spreading Fracture, mend, markers, counter, meter, hint, lens, keyboard, completion card, Relaxed mode, tests passing, plus 3 real screenshots (cover, plate 2 hunt, completion card). This is the BASELINE the reviewer submits before 05:00 for a ranked reference. |
 | G3 | 05:15 | Plates 3–6 (art + pools 11/11/12/12), atlas, Daily Plate, save, audio, 4 screenshots |
 | G4+ | ≤ 09:30 | Reviewer fix lists only |
 If behind: cut plate 6, then plate 5 (pool sizes stay), then zoom/pan (keep lens). Never cut validation, the fracture, markers, counter or mend.

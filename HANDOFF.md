@@ -10,7 +10,7 @@
 - Kit: `~/makefun-kits/spot-diff-kit/best-spot-the-difference-game-20261215-0400-kit` (CLI `cli/makefun.mjs`).
 - Do not touch: `main.ts`, `serve.ts`, `vendor/makefun-game.ts`, `LICENSE`, `.makefun/`, `README.md`.
 - Screenshots: 3–4 JPEG in `screenshots/`, 1280×800, ≤256 KiB each, first by name = cover.
-- Submission policy: one baseline before 05:00 ICT if check passes (user approved). Any later submit or final pick only on the user's explicit go.
+- Submission policy: one baseline before 05:00 ICT if check passes (user re-confirmed 2026-12-16 ~00:00: wants an R3 rank as reference). Baseline = G2 (plates 1–2). Any later submit or final pick only on the user's explicit go.
 
 ## Commands
 ```sh
