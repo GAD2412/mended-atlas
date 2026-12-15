@@ -30,6 +30,12 @@ MAKEFUN_OUTPUT_DIR=out node main.ts            # build dossier (run twice, compa
 | B1 | 04:45 | Claude: test, push, bundle, check, submit baseline | pending |
 | G4+ | 10:15 | Review fix lists, screenshot package choice, final | pending |
 
+## Transcript notes (from M0 dry-run, kit check 13 pass / 3 expected fails)
+- Expected fails at M0: no screenshots yet; main.ts needed agent-written lines (fixed: header comment edited by Claude); no file revised twice yet.
+- Bundle flag needed: `--mcp "bc2d5c4f-4e8b-4637-b56c-92767e418abe=https://mcp.higgsfield.ai/mcp"` (Higgsfield connector, balance read only).
+- Antigravity: bundle skips agy conversations that record no workspace. Start `agy` from this folder; after G1 run `bundle --dry-run` and confirm the Gemini session is listed, else pass it with `--session`.
+- Gemini must write every file with its own write/edit tools. Files produced by scripts (WebP plates, JSON manifests) count as absent lines; keep generated JSON small.
+
 ## Log
 | Time ICT | Milestone | Commit | Notes | Tests | Known defects |
 |---|---|---|---|---|---|
