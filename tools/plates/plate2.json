@@ -1,0 +1,66 @@
+{
+  "id": "plate2",
+  "title": "Glasshouse Botanica",
+  "tier": 1,
+  "diffs": [
+    {
+      "id": 1,
+      "type": "pattern",
+      "label": "The stained-glass petals above the left arch turned cobalt blue",
+      "op": "recolor",
+      "mask": [[142, 126], [228, 126], [238, 184], [134, 184]],
+      "hue_shift": 0.52,
+      "sat_min": 0.26,
+      "sat_scale": 1.25,
+      "val_scale": 0.82
+    },
+    {
+      "id": 2,
+      "type": "resize",
+      "label": "The central hanging fern basket grew larger",
+      "mask": [[642, 118], [754, 118], [754, 242], [642, 242]],
+      "object_mask": [[656, 122], [740, 122], [740, 224], [656, 224]],
+      "scale": 1.3,
+      "anchor": [698, 122]
+    },
+    {
+      "id": 3,
+      "type": "move",
+      "label": "The monarch butterfly fluttered higher near the citrus tree",
+      "mask": [[1034, 448], [1082, 448], [1082, 492], [1034, 492]],
+      "move_offset": [82, -52],
+      "source_offset": [2, -48]
+    },
+    {
+      "id": 4,
+      "type": "recolor",
+      "label": "The purple orchids on the bench turned golden amber",
+      "mask": [[154, 368], [244, 362], [244, 448], [156, 448]],
+      "hue_range": [0.68, 0.96],
+      "hue_shift": 0.28,
+      "sat_min": 0.25,
+      "sat_scale": 1.2,
+      "val_scale": 1.15
+    },
+    {
+      "id": 5,
+      "type": "remove",
+      "label": "The garden shears vanished from the potting bench",
+      "mask": [[182, 586], [260, 594], [260, 620], [182, 612]],
+      "source_offset": [56, 8]
+    },
+    {
+      "id": 6,
+      "type": "mirror",
+      "label": "The sleeping tortoiseshell cat curled the opposite way",
+      "mask": [[444, 666], [582, 666], [592, 712], [582, 762], [444, 762], [434, 712]]
+    },
+    {
+      "id": 7,
+      "type": "count",
+      "label": "A pink waterlily blossom disappeared from the fountain",
+      "mask": [[682, 534], [722, 534], [722, 562], [682, 562]],
+      "source_offset": [46, -2]
+    }
+  ]
+}

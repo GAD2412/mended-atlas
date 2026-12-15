@@ -1,0 +1,65 @@
+{
+  "id": "plate1",
+  "title": "Lantern Harbor Market",
+  "tier": 1,
+  "diffs": [
+    {
+      "id": 1,
+      "type": "recolor",
+      "label": "The moored rowboat's hull changed from red to teal",
+      "mask": [[878, 594], [912, 616], [1002, 624], [1082, 588], [1112, 558], [1102, 608], [1042, 654], [972, 674], [898, 668], [880, 632]],
+      "hue_shift": 0.48,
+      "sat_min": 0.25,
+      "sat_scale": 1.15,
+      "val_scale": 0.92
+    },
+    {
+      "id": 2,
+      "type": "remove",
+      "label": "The hanging bunch of bananas vanished from the produce stall",
+      "mask": [[180, 342], [226, 342], [226, 408], [180, 408]],
+      "source_offset": [-46, 0]
+    },
+    {
+      "id": 3,
+      "type": "count",
+      "label": "One of the three hanging paper lanterns vanished",
+      "mask": [[790, 134], [836, 134], [836, 192], [790, 192]],
+      "source_offset": [92, -12]
+    },
+    {
+      "id": 4,
+      "type": "pattern",
+      "label": "The sailboat's striped mainsail turned harbor blue",
+      "op": "recolor",
+      "mask": [[954, 198], [1018, 196], [1052, 355], [1052, 378], [946, 368]],
+      "hue_shift": 0.56,
+      "sat_min": 0.25,
+      "sat_scale": 1.25,
+      "val_scale": 0.85
+    },
+    {
+      "id": 5,
+      "type": "resize",
+      "label": "The large crimson paper lantern shrank in size",
+      "mask": [[654, 74], [708, 74], [708, 158], [654, 158]],
+      "object_mask": [[654, 76], [708, 76], [708, 156], [654, 156]],
+      "scale": 0.68,
+      "anchor": [681, 76],
+      "source_offset": [-78, -10]
+    },
+    {
+      "id": 6,
+      "type": "add",
+      "label": "An extra basket of greens appeared on the cobblestones",
+      "mask": [[362, 578], [416, 578], [416, 636], [398, 646], [372, 646], [362, 624]],
+      "source_offset": [-62, -52]
+    },
+    {
+      "id": 7,
+      "type": "mirror",
+      "label": "The ginger harbor cat is facing the other way",
+      "mask": [[472, 620], [528, 620], [548, 670], [548, 748], [452, 748], [452, 670]]
+    }
+  ]
+}
