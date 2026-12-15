@@ -36,6 +36,9 @@ MAKEFUN_OUTPUT_DIR=out node main.ts            # build dossier (run twice, compa
 - Antigravity: bundle skips agy conversations that record no workspace. Start `agy` from this folder; after G1 run `bundle --dry-run` and confirm the Gemini session is listed, else pass it with `--session`.
 - Gemini must write every file with its own write/edit tools. Files produced by scripts (WebP plates, JSON manifests) count as absent lines; keep generated JSON small.
 
+## Reviews
+- 00:05 G1b APPROVED with fixes (reviewer composited every patch at 2x): p2#3 move has no butterfly at regionB (only removal) — unfair; p2#4 orchid recolor too weak for its label; p1#3 and p1#5 leave a faint lantern-glow halo / tassel speck. Validator gap: must require visible change inside BOTH regionA and regionB of a move.
+
 ## Log
 | Time ICT | Milestone | Commit | Notes | Tests | Known defects |
 |---|---|---|---|---|---|
