@@ -39,3 +39,4 @@ MAKEFUN_OUTPUT_DIR=out node main.ts            # build dossier (run twice, compa
 ## Log
 | Time ICT | Milestone | Commit | Notes | Tests | Known defects |
 |---|---|---|---|---|---|
+| 23:47 | G1 | f4af0d2 | Base art for plate1 & plate2, normalize_art.py, make_pairs.py, validate_pairs.py, plate1/2 specs + WebP pairs/manifests, ASSETS.md | `validate_pairs.py all`: 2/2 PASS (0 lossless outside px; WebP outside mean 1.047, 1.177) | None in G1 scope; game UI/logic (G2) and plates 3-6 (G3) pending |
