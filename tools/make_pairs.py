@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate controlled image pairs (WebP A/B, thumbnail, compact manifest) from plate specs."""
+"""Build runtime patch assets (base.webp, d<n>.webp, plate.json) from tools/plates specs."""
 
 from __future__ import annotations
 
@@ -7,43 +7,30 @@ import json
 from pathlib import Path
 import sys
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC_DIR = ROOT / "tools" / "art-src"
 PLATES_DIR = ROOT / "tools" / "plates"
-OUT_DIR = ROOT / "game" / "plates"
-W, H = 1200, 800
-FEATHER_PX = 3
+OUT_ROOT = ROOT / "game" / "plates"
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from align_edit import (
+    H,
+    W,
+    build_effective_mask,
+    check_batch_preservation,
+    check_edit_seam_and_drift,
+    feather_inside,
+    load_resized_edit,
+    rasterize_polygon,
+)
 
-def rasterize_polygon(points: list[list[float]], width: int = W, height: int = H) -> np.ndarray:
-    mask_img = Image.new("L", (width, height), 0)
-    pts = [(float(x), float(y)) for x, y in points]
-    ImageDraw.Draw(mask_img).polygon(pts, fill=255)
-    return np.array(mask_img, dtype=np.uint8) > 0
-
-
-def inward_feather(binary_mask: np.ndarray, radius: int = FEATHER_PX) -> np.ndarray:
-    """Feather strictly inside binary_mask so zero pixels outside change."""
-    if radius <= 0:
-        return binary_mask.astype(np.float32)
-    ys, xs = np.nonzero(binary_mask)
-    if len(ys) == 0:
-        return np.zeros(binary_mask.shape, dtype=np.float32)
-    y0 = max(0, int(ys.min()) - radius - 2)
-    y1 = min(binary_mask.shape[0], int(ys.max()) + radius + 3)
-    x0 = max(0, int(xs.min()) - radius - 2)
-    x1 = min(binary_mask.shape[1], int(xs.max()) + radius + 3)
-    sub = binary_mask[y0:y1, x0:x1]
-    img = Image.fromarray((sub * 255).astype(np.uint8), mode="L")
-    # Erode slightly then blur, and clamp strictly to sub so exterior stays 0.
-    eroded = img.filter(ImageFilter.MinFilter(size=3))
-    blurred = eroded.filter(ImageFilter.GaussianBlur(radius=radius * 0.6))
-    alpha_sub = np.where(sub, np.array(blurred, dtype=np.float32) / 255.0, 0.0)
-    alpha = np.zeros(binary_mask.shape, dtype=np.float32)
-    alpha[y0:y1, x0:x1] = alpha_sub
-    return alpha
+TIER_CONFIG = {
+    1: {"activeStart": 6, "spreadSeconds": 30},
+    2: {"activeStart": 7, "spreadSeconds": 26},
+    3: {"activeStart": 8, "spreadSeconds": 22},
+}
 
 
 def bbox_of_mask(binary_mask: np.ndarray) -> list[int]:
@@ -96,30 +83,15 @@ def hsv_to_rgb(h: np.ndarray, s: np.ndarray, v: np.ndarray) -> np.ndarray:
     return np.clip(np.stack([r, g, b], axis=-1) * 255.0, 0, 255).astype(np.uint8)
 
 
-def composite(dst: np.ndarray, src: np.ndarray, alpha: np.ndarray) -> np.ndarray:
-    a3 = alpha[..., None]
-    blended = dst.astype(np.float32) * (1.0 - a3) + src.astype(np.float32) * a3
-    return np.clip(np.round(blended), 0, 255).astype(np.uint8)
-
-
-def clone_offset(base: np.ndarray, mask: np.ndarray, offset: list[int]) -> np.ndarray:
-    dx, dy = int(offset[0]), int(offset[1])
-    out = base.copy()
-    ys, xs = np.nonzero(mask)
-    sy = np.clip(ys + dy, 0, H - 1)
-    sx = np.clip(xs + dx, 0, W - 1)
-    out[ys, xs] = base[sy, sx]
-    return out
-
-
-def apply_recolor(base: np.ndarray, b_img: np.ndarray, mask: np.ndarray, diff: dict) -> np.ndarray:
+def build_hue_patch_rgba(base: np.ndarray, diff: dict) -> tuple[np.ndarray, list[int], np.ndarray]:
+    poly_mask = rasterize_polygon(diff["mask"])
     h, s, v = rgb_to_hsv(base)
     sat_min = float(diff.get("sat_min", 0.25))
     hue_shift = float(diff.get("hue_shift", 0.35))
     sat_scale = float(diff.get("sat_scale", 1.0))
     val_scale = float(diff.get("val_scale", 1.0))
     val_shift = float(diff.get("val_shift", 0.0))
-    active = mask & (s > sat_min)
+    active = poly_mask & (s > sat_min)
     if "hue_range" in diff:
         h_lo, h_hi = float(diff["hue_range"][0]), float(diff["hue_range"][1])
         if h_lo <= h_hi:
@@ -130,135 +102,32 @@ def apply_recolor(base: np.ndarray, b_img: np.ndarray, mask: np.ndarray, diff: d
     s2 = np.where(active, np.clip(s * sat_scale, 0.0, 1.0), s)
     v2 = np.where(active, np.clip(v * val_scale + val_shift, 0.0, 1.0), v)
     recolored = hsv_to_rgb(h2, s2, v2)
-    alpha = inward_feather(active)
-    return composite(b_img, recolored, alpha)
+    alpha = feather_inside(active, feather_px=4)
+    eff_mask = alpha > 0
+    x, y, w, h_box = bbox_of_mask(eff_mask)
+    rgba = np.zeros((h_box, w, 4), dtype=np.uint8)
+    rgba[..., :3] = recolored[y : y + h_box, x : x + w]
+    rgba[..., 3] = alpha[y : y + h_box, x : x + w]
+    # Zero RGB where alpha == 0 for cleaner lossless compression
+    rgba[rgba[..., 3] == 0, :3] = 0
+    return rgba, [x, y, w, h_box], eff_mask
 
 
-def apply_clone_patch(base: np.ndarray, b_img: np.ndarray, mask: np.ndarray, diff: dict) -> np.ndarray:
-    offset = diff["source_offset"]
-    patched = clone_offset(base, mask, offset)
-    alpha = inward_feather(mask)
-    return composite(b_img, patched, alpha)
-
-
-def apply_mirror(base: np.ndarray, b_img: np.ndarray, mask: np.ndarray, diff: dict) -> np.ndarray:
-    x, y, w, h = bbox_of_mask(mask)
-    work = b_img.copy()
-    if "bg_offset" in diff:
-        bg = clone_offset(base, mask, diff["bg_offset"])
-        work = composite(work, bg, inward_feather(mask))
-    crop = base[y : y + h, x : x + w]
-    mask_crop = mask[y : y + h, x : x + w]
-    flipped_crop = crop[:, ::-1]
-    flipped_mask = mask_crop[:, ::-1] & mask_crop
-    alpha_full = np.zeros((H, W), dtype=np.float32)
-    full_flip_mask = np.zeros((H, W), dtype=bool)
-    full_flip_mask[y : y + h, x : x + w] = flipped_mask
-    alpha_full = inward_feather(full_flip_mask)
-    src_full = np.zeros_like(base)
-    src_full[y : y + h, x : x + w] = flipped_crop
-    return composite(work, src_full, alpha_full)
-
-
-def apply_move(base: np.ndarray, b_img: np.ndarray, mask_a: np.ndarray, diff: dict) -> tuple[np.ndarray, np.ndarray]:
-    dx, dy = int(diff["move_offset"][0]), int(diff["move_offset"][1])
-    pts_b = [[p[0] + dx, p[1] + dy] for p in diff["mask"]]
-    mask_b = rasterize_polygon(pts_b)
-    # 1. Remove object from A's location
-    bg_patch = clone_offset(base, mask_a, diff["source_offset"])
-    work = composite(b_img, bg_patch, inward_feather(mask_a))
-    # 2. Paste object from A into B's location
-    ys_b, xs_b = np.nonzero(mask_b)
-    ys_a = np.clip(ys_b - dy, 0, H - 1)
-    xs_a = np.clip(xs_b - dx, 0, W - 1)
-    obj_layer = work.copy()
-    obj_layer[ys_b, xs_b] = base[ys_a, xs_a]
-    work = composite(work, obj_layer, inward_feather(mask_b))
-    return work, mask_b
-
-
-def apply_resize(base: np.ndarray, b_img: np.ndarray, mask: np.ndarray, diff: dict) -> np.ndarray:
-    scale = float(diff["scale"])
-    x, y, w, h = bbox_of_mask(mask)
-    ax, ay = diff.get("anchor", [x + w / 2.0, y + h])
-    obj_pts = diff.get("object_mask", diff["mask"])
-    obj_mask = rasterize_polygon(obj_pts)
-    work = b_img.copy()
-    if "source_offset" in diff:
-        bg = clone_offset(base, mask, diff["source_offset"])
-        work = composite(work, bg, inward_feather(mask))
-
-    # Inverse-map coordinates inside mask from original object around anchor
-    ys, xs = np.nonzero(mask)
-    sx = np.round((xs - ax) / scale + ax).astype(np.int32)
-    sy = np.round((ys - ay) / scale + ay).astype(np.int32)
-    valid = (sx >= 0) & (sx < W) & (sy >= 0) & (sy < H)
-    valid_obj = np.zeros_like(valid)
-    valid_obj[valid] = obj_mask[sy[valid], sx[valid]]
-
-    scaled_mask = np.zeros((H, W), dtype=bool)
-    scaled_mask[ys[valid_obj], xs[valid_obj]] = True
-    scaled_layer = work.copy()
-    scaled_layer[ys[valid_obj], xs[valid_obj]] = base[sy[valid_obj], sx[valid_obj]]
-    return composite(work, scaled_layer, inward_feather(scaled_mask))
-
-
-def build_pair(plate_spec: dict, base: np.ndarray) -> tuple[np.ndarray, np.ndarray, list[np.ndarray], np.ndarray, dict]:
-    img_a = base.copy()
-    img_b = base.copy()
-    diff_masks: list[np.ndarray] = []
-    union_mask = np.zeros((H, W), dtype=bool)
-    manifest_diffs = []
-
-    for diff in plate_spec["diffs"]:
-        dtype = diff["type"]
-        mask_a = rasterize_polygon(diff["mask"])
-        combined_mask = mask_a.copy()
-        reg_a = bbox_of_mask(mask_a)
-        reg_b = list(reg_a)
-
-        if dtype == "recolor":
-            img_b = apply_recolor(img_a, img_b, mask_a, diff)
-        elif dtype in ("remove", "add"):
-            img_b = apply_clone_patch(img_a, img_b, mask_a, diff)
-        elif dtype == "mirror":
-            img_b = apply_mirror(img_a, img_b, mask_a, diff)
-        elif dtype == "move":
-            img_b, mask_b = apply_move(img_a, img_b, mask_a, diff)
-            combined_mask = mask_a | mask_b
-            reg_b = bbox_of_mask(mask_b)
-        elif dtype == "resize":
-            img_b = apply_resize(img_a, img_b, mask_a, diff)
-        elif dtype == "count":
-            img_b = apply_clone_patch(img_a, img_b, mask_a, diff)
-        elif dtype == "pattern":
-            op = diff.get("op", "recolor")
-            if op == "recolor":
-                img_b = apply_recolor(img_a, img_b, mask_a, diff)
-            else:
-                img_b = apply_clone_patch(img_a, img_b, mask_a, diff)
-        else:
-            raise ValueError(f"Unknown diff type: {dtype}")
-
-        diff_masks.append(combined_mask)
-        union_mask |= combined_mask
-        manifest_diffs.append({
-            "id": diff["id"],
-            "type": dtype,
-            "label": diff["label"],
-            "regionA": reg_a,
-            "regionB": reg_b,
-            "hint": make_hint_box(reg_a),
-        })
-
-    manifest = {
-        "id": plate_spec["id"],
-        "title": plate_spec["title"],
-        "tier": plate_spec["tier"],
-        "size": [W, H],
-        "diffs": manifest_diffs,
-    }
-    return img_a, img_b, diff_masks, union_mask, manifest
+def build_edit_patch_rgba(
+    base: np.ndarray,
+    edited: np.ndarray,
+    diff: dict,
+) -> tuple[np.ndarray, list[int], np.ndarray, list[str]]:
+    eff_mask = build_effective_mask(diff)
+    errors = check_edit_seam_and_drift(base, edited, diff, eff_mask)
+    alpha = feather_inside(eff_mask)
+    eff_nonzero = alpha > 0
+    x, y, w, h_box = bbox_of_mask(eff_nonzero)
+    rgba = np.zeros((h_box, w, 4), dtype=np.uint8)
+    rgba[..., :3] = edited[y : y + h_box, x : x + w]
+    rgba[..., 3] = alpha[y : y + h_box, x : x + w]
+    rgba[rgba[..., 3] == 0, :3] = 0
+    return rgba, [x, y, w, h_box], eff_nonzero, errors
 
 
 def load_plate(plate_id: str) -> tuple[dict, np.ndarray]:
@@ -273,21 +142,99 @@ def load_plate(plate_id: str) -> tuple[dict, np.ndarray]:
     return spec, base
 
 
-def export_plate(plate_id: str) -> None:
+def composite_patch(base_rgb: np.ndarray, patch_rgba: np.ndarray, x: int, y: int) -> np.ndarray:
+    out = base_rgb.copy()
+    ph, pw = patch_rgba.shape[:2]
+    a = patch_rgba[..., 3].astype(np.float32) / 255.0
+    a3 = a[..., None]
+    roi_base = out[y : y + ph, x : x + pw].astype(np.float32)
+    roi_rgb = patch_rgba[..., :3].astype(np.float32)
+    blended = np.round(roi_rgb * a3 + roi_base * (1.0 - a3))
+    out[y : y + ph, x : x + pw] = np.clip(blended, 0, 255).astype(np.uint8)
+    return out
+
+
+def build_plate_patches(plate_id: str) -> tuple[np.ndarray, dict, list[tuple[np.ndarray, list[int], np.ndarray]], list[str]]:
     spec, base = load_plate(plate_id)
-    img_a, img_b, _, _, manifest = build_pair(spec, base)
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    pil_a = Image.fromarray(img_a, mode="RGB")
-    pil_b = Image.fromarray(img_b, mode="RGB")
-    pil_a.save(OUT_DIR / f"{plate_id}-a.webp", format="WEBP", quality=90)
-    pil_b.save(OUT_DIR / f"{plate_id}-b.webp", format="WEBP", quality=90)
-    thumb = pil_a.resize((360, 240), Image.Resampling.LANCZOS)
-    thumb.save(OUT_DIR / f"{plate_id}-thumb.webp", format="WEBP", quality=85)
-    # Compact one-line JSON per spec
-    (OUT_DIR / f"{plate_id}.json").write_text(
+    tier = int(spec["tier"])
+    cfg = TIER_CONFIG[tier]
+    edit_cache: dict[str, np.ndarray] = {}
+    batch_masks: dict[str, np.ndarray] = {}
+    all_errors: list[str] = []
+    patches: list[tuple[np.ndarray, list[int], np.ndarray]] = []
+    manifest_diffs = []
+
+    for diff in spec["diffs"]:
+        did = diff["id"]
+        dtype = diff["type"]
+        poly_a = rasterize_polygon(diff["mask"])
+        reg_a = bbox_of_mask(poly_a)
+        reg_b = bbox_of_mask(rasterize_polygon(diff["maskB"])) if "maskB" in diff else list(reg_a)
+
+        if "edit_source" in diff:
+            src_name = diff["edit_source"]
+            if src_name not in edit_cache:
+                edit_cache[src_name] = load_resized_edit(src_name)
+                batch_masks[src_name] = np.zeros((H, W), dtype=bool)
+            rgba, pbox, eff_mask, errs = build_edit_patch_rgba(base, edit_cache[src_name], diff)
+            batch_masks[src_name] |= eff_mask
+            all_errors.extend(errs)
+        else:
+            rgba, pbox, eff_mask = build_hue_patch_rgba(base, diff)
+
+        patch_file = f"d{did}.webp"
+        patches.append((rgba, pbox, eff_mask))
+        manifest_diffs.append({
+            "id": did,
+            "type": dtype,
+            "label": diff["label"],
+            "patch": {"file": patch_file, "x": pbox[0], "y": pbox[1]},
+            "regionA": reg_a,
+            "regionB": reg_b,
+            "hint": make_hint_box(reg_a),
+        })
+
+    for src_name, edited in edit_cache.items():
+        all_errors.extend(check_batch_preservation(base, edited, batch_masks[src_name], src_name))
+
+    manifest = {
+        "id": spec["id"],
+        "title": spec["title"],
+        "tier": tier,
+        "size": [W, H],
+        "activeStart": cfg["activeStart"],
+        "spreadSeconds": cfg["spreadSeconds"],
+        "diffs": manifest_diffs,
+    }
+    return base, manifest, patches, all_errors
+
+
+def export_plate(plate_id: str) -> None:
+    base, manifest, patches, errors = build_plate_patches(plate_id)
+    for err in errors:
+        print(f"ALIGN WARNING/REJECT [{plate_id}]: {err}", file=sys.stderr)
+
+    plate_dir = OUT_ROOT / plate_id
+    plate_dir.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(base, mode="RGB").save(plate_dir / "base.webp", format="WEBP", quality=90)
+    for d, (rgba, _, _) in zip(manifest["diffs"], patches):
+        Image.fromarray(rgba, mode="RGBA").save(
+            plate_dir / d["patch"]["file"], format="WEBP", lossless=True
+        )
+    (plate_dir / "plate.json").write_text(
         json.dumps(manifest, separators=(",", ":")), encoding="utf-8"
     )
-    print(f"Generated {plate_id}: {len(manifest['diffs'])} diffs -> game/plates/{plate_id}*")
+
+    # Remove legacy -a.webp/-b.webp/-thumb.webp/<plateId>.json if present
+    for suffix in ("-a.webp", "-b.webp", "-thumb.webp", ".json"):
+        legacy = OUT_ROOT / f"{plate_id}{suffix}"
+        if legacy.exists():
+            legacy.unlink()
+
+    print(
+        f"Generated {plate_id}: pool={len(manifest['diffs'])} "
+        f"(activeStart={manifest['activeStart']}) -> game/plates/{plate_id}/"
+    )
 
 
 def main() -> int:

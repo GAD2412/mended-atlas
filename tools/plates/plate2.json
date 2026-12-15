@@ -18,18 +18,16 @@
       "id": 2,
       "type": "resize",
       "label": "The central hanging fern basket grew larger",
-      "mask": [[642, 118], [754, 118], [754, 242], [642, 242]],
-      "object_mask": [[656, 122], [740, 122], [740, 224], [656, 224]],
-      "scale": 1.3,
-      "anchor": [698, 122]
+      "edit_source": "plate2-edit1.png",
+      "mask": [[668, 118], [728, 118], [770, 188], [744, 270], [670, 274], [622, 198]]
     },
     {
       "id": 3,
       "type": "move",
-      "label": "The monarch butterfly fluttered higher near the citrus tree",
-      "mask": [[1034, 448], [1082, 448], [1082, 492], [1034, 492]],
-      "move_offset": [82, -52],
-      "source_offset": [2, -48]
+      "label": "The monarch butterfly fluttered up into the citrus tree leaves",
+      "edit_source": "plate2-edit1.png",
+      "mask": [[1064, 458], [1104, 458], [1112, 488], [1086, 504], [1062, 488]],
+      "maskB": [[1124, 326], [1174, 324], [1178, 362], [1148, 376], [1118, 356]]
     },
     {
       "id": 4,
@@ -46,21 +44,48 @@
       "id": 5,
       "type": "remove",
       "label": "The garden shears vanished from the potting bench",
-      "mask": [[182, 586], [260, 594], [260, 620], [182, 612]],
-      "source_offset": [56, 8]
+      "edit_source": "plate2-edit1.png",
+      "mask": [[178, 598], [262, 600], [260, 626], [218, 626], [178, 614]]
     },
     {
       "id": 6,
       "type": "mirror",
-      "label": "The sleeping tortoiseshell cat curled the opposite way",
-      "mask": [[444, 666], [582, 666], [592, 712], [582, 762], [444, 762], [434, 712]]
+      "label": "The sleeping tortoiseshell cat curled facing the other way",
+      "edit_source": "plate2-edit1.png",
+      "mask": [[478, 678], [588, 678], [620, 718], [596, 766], [488, 766], [462, 728]]
     },
     {
       "id": 7,
       "type": "count",
       "label": "A pink waterlily blossom disappeared from the fountain",
-      "mask": [[682, 534], [722, 534], [722, 562], [682, 562]],
-      "source_offset": [46, -2]
+      "edit_source": "plate2-edit2.png",
+      "mask": [[680, 506], [734, 506], [744, 534], [696, 536], [670, 524]]
+    },
+    {
+      "id": 8,
+      "type": "pattern",
+      "label": "The striped cushion on the garden bench turned harbor blue",
+      "op": "recolor",
+      "mask": [[996, 682], [1105, 646], [1192, 692], [1192, 728], [1072, 778], [992, 724]],
+      "hue_range": [0.88, 0.08],
+      "hue_shift": 0.56,
+      "sat_min": 0.25,
+      "sat_scale": 1.15,
+      "val_scale": 0.85
+    },
+    {
+      "id": 9,
+      "type": "add",
+      "label": "A crimson cardinal perched atop the brass birdcage",
+      "edit_source": "plate2-edit2.png",
+      "mask": [[880, 298], [912, 298], [942, 356], [918, 362], [886, 344]]
+    },
+    {
+      "id": 10,
+      "type": "remove",
+      "label": "The small hanging fern basket on the left column vanished",
+      "edit_source": "plate2-edit2.png",
+      "mask": [[474, 252], [506, 252], [520, 318], [508, 370], [472, 370], [460, 318]]
     }
   ]
 }
