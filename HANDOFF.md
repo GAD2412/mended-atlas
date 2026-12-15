@@ -39,6 +39,9 @@ MAKEFUN_OUTPUT_DIR=out node main.ts            # build dossier (run twice, compa
 ## Reviews
 - 00:05 G1b APPROVED with fixes (reviewer composited every patch at 2x): p2#3 move has no butterfly at regionB (only removal) — unfair; p2#4 orchid recolor too weak for its label; p1#3 and p1#5 leave a faint lantern-glow halo / tassel speck. Validator gap: must require visible change inside BOTH regionA and regionB of a move.
 
+- 00:25 G2 APPROVED as baseline. Reviewer checks: validator 2/2 PASS, 7/7 tests, dossier deterministic over 2 runs, real Chrome play (plate 1 finished by real clicks: spread fired, mend, complete card, plate 2 unlocked; hint, lens, save/reload; 0 console errors; only localhost requests), G1b fixes verified at 2x. Defects for G3: (1) clicking an already-found difference counts as a miss (red cross, streak reset, +4 s, misses+1) — must be ignored; (2) ATLAS button does nothing while the briefing card is open.
+- 00:21 BASELINE SUBMITTED: entry 01a27ab8-f2c9-7578-a0e5-4ec723baf0b7, commit c31d689, kit check 17 pass / 0 fail, site checks all pass (authorship 98.8%). Counts from round 3 (cutoff 05:00 ICT). Quota: 6 entries per UTC day.
+
 ## Log
 | Time ICT | Milestone | Commit | Notes | Tests | Known defects |
 |---|---|---|---|---|---|
