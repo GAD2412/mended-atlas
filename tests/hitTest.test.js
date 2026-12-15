@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { pointerToImageCoords, hitDifference } from '../game/src/hitTest.js';
+import { pointerToImageCoords, hitDifference, isClickOnFound } from '../game/src/hitTest.js';
 
 const diffs = [
   { id: 1, type: 'remove', regionA: [100, 100, 50, 40], regionB: [100, 100, 50, 40] },
@@ -21,4 +21,13 @@ test('hitDifference works on both panels, edges with 10px pad, moved objects, an
   const pt = pointerToImageCoords(120, 170, 600, 400, { zoom: 2, panX: 300, panY: 200 });
   assert.deepEqual(pt, { x: 420, y: 370 });
   assert.equal(hitDifference('B', pt.x, pt.y, diffs)?.id, 3);
+
+  // Clicking an already-found diff on either panel is detected so no miss is recorded
+  const found = new Set([1, 3]);
+  assert.equal(hitDifference('A', 120, 120, diffs, found), null);
+  assert.equal(isClickOnFound('A', 120, 120, diffs, found), true);
+  assert.equal(isClickOnFound('B', 120, 120, diffs, found), true);
+  assert.equal(isClickOnFound('A', 215, 315, diffs, found), true);
+  assert.equal(isClickOnFound('B', 420, 370, diffs, found), true);
+  assert.equal(isClickOnFound('A', 10, 10, diffs, found), false);
 });

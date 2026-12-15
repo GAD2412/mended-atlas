@@ -45,3 +45,17 @@ export function hitDifference(panel, x, y, diffs, foundSet = new Set(), pad = HI
   }
   return best;
 }
+
+/** True if image coords (x, y) on `panel` fall on an already-found difference. */
+export function isClickOnFound(panel, x, y, diffs, foundSet = new Set(), pad = HIT_PADDING_PX) {
+  for (const diff of diffs) {
+    if (!foundSet.has(diff.id)) continue;
+    const candidates = diff.type === 'move'
+      ? [diff.regionA, diff.regionB]
+      : [panel === 'B' && diff.regionB ? diff.regionB : diff.regionA];
+    for (const r of candidates) {
+      if (r && pointInRect(x, y, r, pad)) return true;
+    }
+  }
+  return false;
+}

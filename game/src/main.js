@@ -2,7 +2,7 @@ import { tickFracture, createFractureState, pushBackFracture, advanceFracture, M
 import { drawActiveDifferences } from './differencePool.js';
 import { composeFracturedPlate, fadeOutPatch } from './patchCompositor.js';
 import { createPuzzleState, getRemainingActive, recordFind, recordMiss, applySpread, isPuzzleFinished } from './puzzleState.js';
-import { pointerToImageCoords, hitDifference } from './hitTest.js';
+import { pointerToImageCoords, hitDifference, isClickOnFound } from './hitTest.js';
 import { createPanelView, renderPanels, setZoom, panBy, resetView } from './panelView.js';
 import { drawFoundMarkers, drawMissCross } from './markers.js';
 import { createMendEffect, updateMendEffects, drawMendEffects } from './mendEffect.js';
@@ -265,6 +265,8 @@ function handleImageClick(panel, imgX, imgY) {
         return;
       }
     }
+  } else if (isClickOnFound(panel, imgX, imgY, app.puzzle.active, app.puzzle.foundSet)) {
+    return;
   } else {
     recordMiss(app.puzzle);
     app.misses.push({ panel, x: imgX, y: imgY, life: 1.2 });

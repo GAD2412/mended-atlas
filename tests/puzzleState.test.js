@@ -26,10 +26,14 @@ test('puzzleState tracks active/dormant, prevents double-scoring, and includes s
   assert.equal(r1.points, 250);
   assert.equal(st.score, 250);
 
-  // Repeat click on already found diff gives 0 points
+  // Repeat click on already found diff gives 0 points and does not touch misses/streak
+  const streakBefore = st.streak;
+  const missesBefore = st.misses;
   const rDup = recordFind(st, firstId);
   assert.equal(rDup.accepted, false);
   assert.equal(st.score, 250);
+  assert.equal(st.streak, streakBefore);
+  assert.equal(st.misses, missesBefore);
 
   // Dormant diff cannot be clicked before spread
   const dormantId = st.dormant[0].id;

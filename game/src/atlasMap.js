@@ -21,6 +21,10 @@ export function renderAtlasMap(container, {
   onStartPlate,
 }) {
   const { plateCount, totalPoolDiffs, plates } = catalogTotals;
+  const mendedCount = plates.filter((p) => (save.starsByPlate?.[p.id] ?? 0) > 0).length;
+  const earnedStars = plates.reduce((sum, p) => sum + (save.starsByPlate?.[p.id] ?? 0), 0);
+  const maxStars = plateCount * 3;
+  const dailyDone = Boolean(dailyInfo?.dateLabel && save.dailyCompleted?.[dailyInfo.dateLabel]);
 
   const cardsHtml = plates.map((p) => {
     const unlocked = isPlateUnlocked(p.id, save, mode);
@@ -48,7 +52,7 @@ export function renderAtlasMap(container, {
           <p class="atlas-kicker">CARTOGRAPHER'S RESTORATION DESK</p>
           <h1 class="atlas-heading">THE MENDED ATLAS</h1>
         </div>
-        <div class="atlas-totals">${plateCount} plates · ${totalPoolDiffs} hand-placed differences</div>
+        <div class="atlas-totals">${plateCount} plates · ${totalPoolDiffs} hand-placed differences · ${mendedCount}/${plateCount} mended · ${earnedStars}/${maxStars} ★</div>
       </header>
 
       <div class="atlas-modes" role="group" aria-label="Game modes">
@@ -62,7 +66,7 @@ export function renderAtlasMap(container, {
         </button>
         <button id="mode-daily" class="mode-btn ${mode === 'daily' ? 'active' : ''}" type="button">
           <strong>Daily Plate</strong>
-          <span>Seed ${dailyInfo?.dateLabel ?? 'Today'} · Shared draw</span>
+          <span>Seed ${dailyInfo?.dateLabel ?? 'Today'} · ${dailyDone ? 'Completed today' : 'Ready to mend'}</span>
         </button>
       </div>
 
