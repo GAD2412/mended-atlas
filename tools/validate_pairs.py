@@ -15,7 +15,7 @@ GAME_PLATES_DIR = ROOT / "game" / "plates"
 CHECK_DIR = ROOT / "tools" / "out"
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from align_edit import H, W, build_effective_mask, erode_mask, rasterize_polygon
+from align_edit import H, W, build_effective_mask, dilate_mask, erode_mask, rasterize_polygon
 from make_pairs import build_plate_patches, composite_patch, load_plate
 
 MIN_CHANGED_PIXELS = 400
@@ -154,15 +154,28 @@ def validate_plate(plate_id: str) -> list[str]:
         if outside_changed != 0:
             errors.append(f"{plate_id} diff {man_d['id']}: {outside_changed} changed px outside mask")
 
-        inside_changed = (np.sqrt((delta.astype(np.float32) ** 2).sum(axis=2)) > 10.0) & eff_mask
+        drgb_map = np.sqrt((delta.astype(np.float32) ** 2).sum(axis=2))
+        inside_changed = (drgb_map > 10.0) & eff_mask
         px_count = int(np.count_nonzero(inside_changed))
         if px_count < MIN_CHANGED_PIXELS:
             errors.append(f"{plate_id} diff {man_d['id']}: {px_count} changed px (< {MIN_CHANGED_PIXELS})")
         if px_count > 0:
-            drgb = np.sqrt((delta[inside_changed].astype(np.float32) ** 2).sum(axis=1))
-            mean_drgb = float(drgb.mean())
+            mean_drgb = float(drgb_map[inside_changed].mean())
             if mean_drgb < MIN_MEAN_DELTA_RGB:
                 errors.append(f"{plate_id} diff {man_d['id']}: mean ΔRGB={mean_drgb:.1f} (< {MIN_MEAN_DELTA_RGB})")
+
+        # Verify regionA (and regionB for moves) each individually hold a visible change
+        reg_masks = [("regionA", dilate_mask(rasterize_polygon(spec_d["mask"]), 6) & eff_mask)]
+        if "maskB" in spec_d:
+            reg_masks.append(("regionB", dilate_mask(rasterize_polygon(spec_d["maskB"]), 6) & eff_mask))
+        for rname, rmask in reg_masks:
+            rch = (drgb_map > 10.0) & rmask
+            rcnt = int(np.count_nonzero(rch))
+            rmean = float(drgb_map[rch].mean()) if rcnt > 0 else 0.0
+            if rcnt < MIN_CHANGED_PIXELS or rmean < MIN_MEAN_DELTA_RGB:
+                errors.append(
+                    f"{plate_id} diff {man_d['id']} {rname}: {rcnt} changed px, mean ΔRGB={rmean:.1f} (need >=400 px & >=40.0)"
+                )
 
         # Seam ring check on composited result
         ring = eff_mask & ~erode_mask(eff_mask, 4)
@@ -173,6 +186,8 @@ def validate_plate(plate_id: str) -> list[str]:
 
         if min(man_d["regionA"][2], man_d["regionA"][3]) < 28:
             errors.append(f"{plate_id} diff {man_d['id']}: regionA {man_d['regionA']} < 28 px")
+        if min(man_d["regionB"][2], man_d["regionB"][3]) < 28:
+            errors.append(f"{plate_id} diff {man_d['id']}: regionB {man_d['regionB']} < 28 px")
 
         quads[quadrant_of(man_d["regionA"])] += 1
         rects_this = [man_d["regionA"]] + ([man_d["regionB"]] if man_d["regionB"] != man_d["regionA"] else [])

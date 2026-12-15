@@ -25,7 +25,7 @@
       "type": "count",
       "label": "One of the three hanging paper lanterns vanished",
       "edit_source": "plate1-edit1.png",
-      "mask": [[796, 126], [826, 126], [836, 154], [832, 182], [812, 190], [790, 178], [788, 150]]
+      "mask": [[792, 122], [830, 122], [844, 146], [840, 194], [812, 198], [782, 186], [780, 146]]
     },
     {
       "id": 4,
@@ -43,7 +43,7 @@
       "type": "resize",
       "label": "The large crimson paper lantern shrank in size",
       "edit_source": "plate1-edit2.png",
-      "mask": [[668, 70], [696, 70], [710, 98], [708, 134], [692, 166], [674, 166], [652, 132], [652, 96]]
+      "mask": [[666, 66], [696, 66], [718, 96], [716, 138], [696, 174], [672, 174], [646, 136], [644, 96]]
     },
     {
       "id": 6,

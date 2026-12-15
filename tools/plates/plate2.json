@@ -25,7 +25,7 @@
       "id": 3,
       "type": "move",
       "label": "The monarch butterfly fluttered up into the citrus tree leaves",
-      "edit_source": "plate2-edit1.png",
+      "edit_source": "plate2-edit1b.png",
       "mask": [[1064, 458], [1104, 458], [1112, 488], [1086, 504], [1062, 488]],
       "maskB": [[1124, 326], [1174, 324], [1178, 362], [1148, 376], [1118, 356]]
     },
@@ -34,11 +34,12 @@
       "type": "recolor",
       "label": "The purple orchids on the bench turned golden amber",
       "mask": [[154, 368], [244, 362], [244, 448], [156, 448]],
-      "hue_range": [0.68, 0.96],
-      "hue_shift": 0.28,
-      "sat_min": 0.25,
-      "sat_scale": 1.2,
-      "val_scale": 1.15
+      "hue_range": [0.70, 0.96],
+      "hue_shift": 0.235,
+      "sat_min": 0.14,
+      "sat_scale": 2.1,
+      "val_scale": 1.25,
+      "val_shift": 0.08
     },
     {
       "id": 5,

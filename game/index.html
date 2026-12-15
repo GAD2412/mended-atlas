@@ -1,5 +1,89 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><title>The Mended Atlas</title></head>
-<body><p>The Mended Atlas — under construction.</p></body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Mended Atlas</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Atlas / Title Screen -->
+    <section id="atlas-map" class="screen-atlas hidden"></section>
+
+    <!-- Play Screen -->
+    <main id="play-screen" class="screen-play">
+      <header class="top-bar">
+        <div class="top-left">
+          <div id="plate-title-line" class="plate-title-line">PLATE I OF 2 · LANTERN HARBOR</div>
+          <div id="plate-sub-line" class="plate-sub-line">TIER I · EASY · EXPEDITION</div>
+        </div>
+
+        <div class="top-center">
+          <div id="lies-left-counter" class="lies-left-counter">6 LEFT</div>
+          <div class="center-meta">
+            <div id="found-pips" class="found-pips" aria-label="Differences progress"></div>
+            <div id="found-sub-line" class="found-sub-line">0 FOUND · 0 SPREAD</div>
+          </div>
+        </div>
+
+        <div class="top-right">
+          <div class="meter-row">
+            <div id="fracture-meter" class="fracture-meter" aria-label="Fracture spread meter">
+              <div class="meter-track"><div id="fracture-fill" class="meter-fill"></div></div>
+              <span id="fracture-label" class="fracture-label">SPREADS IN 30s</span>
+            </div>
+            <button id="hint-button" class="tool-btn" type="button">HINT 3/3</button>
+            <button id="lens-button" class="tool-btn" type="button">LENS</button>
+          </div>
+          <div class="score-row">
+            <span id="score-readout">SCORE 0 · STREAK ×0</span>
+            <span class="mini-actions">
+              <button id="zoom-btn" class="mini-btn" type="button">1×</button>
+              <button id="mute-btn" class="mini-btn" type="button">SOUND</button>
+              <button id="atlas-btn" class="mini-btn" type="button">ATLAS</button>
+            </span>
+          </div>
+        </div>
+
+        <div id="spread-banner" class="spread-banner hidden">THE FRACTURE SPREAD — +1 LIE</div>
+      </header>
+
+      <section class="plates-stage" aria-label="Spot the difference panels">
+        <div class="panel-col">
+          <div class="panel-label">TRUE PLATE</div>
+          <div id="true-plate" class="plate-frame">
+            <canvas id="canvas-a" width="600" height="400"></canvas>
+          </div>
+        </div>
+
+        <div id="panel-seal" class="panel-seal" aria-hidden="true">≠</div>
+
+        <div class="panel-col">
+          <div class="panel-label">FRACTURED PLATE</div>
+          <div id="fractured-plate" class="plate-frame fractured-frame">
+            <canvas id="canvas-b" width="600" height="400"></canvas>
+            <svg id="frame-crack-svg" class="frame-crack-svg" viewBox="0 0 620 420" preserveAspectRatio="none" aria-hidden="true">
+              <path id="crack-path-1" class="crack-stroke" d="M10 10 L96 6 L160 12 L248 5 L312 11 L410 6 L515 12 L610 9" />
+              <path id="crack-path-2" class="crack-stroke" d="M610 9 L615 98 L609 182 L616 276 L610 411" />
+              <path id="crack-path-3" class="crack-stroke" d="M610 411 L512 415 L418 409 L302 415 L205 409 L10 411" />
+              <path id="crack-path-4" class="crack-stroke" d="M10 411 L5 316 L11 224 L4 128 L10 10" />
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <footer class="bottom-strip">
+        <div id="found-list" class="found-list">Spot a difference on either plate to begin mending the atlas.</div>
+        <div id="rules-line" class="rules-line">Click either plate · wrong click: fracture +4 s · each find mends the plate and holds the fracture back 8 s · H hint (3) · Z lens</div>
+      </footer>
+    </main>
+
+    <!-- Overlays -->
+    <div id="plate-briefing" class="modal-scrim hidden"></div>
+    <div id="plate-complete" class="modal-scrim hidden"></div>
+  </div>
+  <script type="module" src="src/main.js"></script>
+</body>
 </html>

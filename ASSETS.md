@@ -32,7 +32,7 @@
 - **PIL Hue Diffs**: `d1` (`pattern`, stained-glass petals), `d4` (`recolor`, purple orchids), `d8` (`pattern`, bench cushion stripes)
 - **Outputs**:
   - `tools/art-src/plate2.png`, `tools/art-src/plate2-base.png`
-  - `tools/art-src/edits/plate2-edit1.png`, `tools/art-src/edits/plate2-edit2.png`
+  - `tools/art-src/edits/plate2-edit1.png`, `tools/art-src/edits/plate2-edit1b.png`, `tools/art-src/edits/plate2-edit2.png`
   - `tools/plates/plate2.json` (10 diffs, 8 types: `pattern`, `resize`, `move`, `recolor`, `remove`, `mirror`, `count`, `add`)
   - `game/plates/plate2/base.webp`, `game/plates/plate2/d1.webp`..`d10.webp`, `game/plates/plate2/plate.json`
   - `tools/out/plate2-check.jpg`

@@ -1,0 +1,6 @@
+[
+  { "file": "1-cover.jpg", "shot": "cover" },
+  { "file": "2-spread.jpg", "shot": "spread" },
+  { "file": "3-briefing.jpg", "shot": "briefing" },
+  { "file": "4-complete.jpg", "shot": "complete" }
+]
