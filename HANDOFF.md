@@ -40,3 +40,4 @@ MAKEFUN_OUTPUT_DIR=out node main.ts            # build dossier (run twice, compa
 | Time ICT | Milestone | Commit | Notes | Tests | Known defects |
 |---|---|---|---|---|---|
 | 23:47 | G1 | f4af0d2 | Base art for plate1 & plate2, normalize_art.py, make_pairs.py, validate_pairs.py, plate1/2 specs + WebP pairs/manifests, ASSETS.md | `validate_pairs.py all`: 2/2 PASS (0 lossless outside px; WebP outside mean 1.047, 1.177) | None in G1 scope; game UI/logic (G2) and plates 3-6 (G3) pending |
+| 00:00 | G1b | b2e45c7 | Model-edited patches via align_edit.py, pools of 10 per plate (8/8 diff types), runtime patch format (base.webp + d1..d10.webp + plate.json), rewritten validate_pairs.py, removed old -a/-b pairs | `validate_pairs.py all`: 2/2 PASS (pool=10, types=8, webp_outside_mean=0.000) | None in G1b scope; game runtime (G2) and plates 3-6 (G3) pending |
