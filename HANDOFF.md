@@ -42,6 +42,8 @@ MAKEFUN_OUTPUT_DIR=out node main.ts            # build dossier (run twice, compa
 - 00:25 G2 APPROVED as baseline. Reviewer checks: validator 2/2 PASS, 7/7 tests, dossier deterministic over 2 runs, real Chrome play (plate 1 finished by real clicks: spread fired, mend, complete card, plate 2 unlocked; hint, lens, save/reload; 0 console errors; only localhost requests), G1b fixes verified at 2x. Defects for G3: (1) clicking an already-found difference counts as a miss (red cross, streak reset, +4 s, misses+1) — must be ignored; (2) ATLAS button does nothing while the briefing card is open.
 - 00:21 BASELINE SUBMITTED: entry 01a27ab8-f2c9-7578-a0e5-4ec723baf0b7, commit c31d689, kit check 17 pass / 0 fail, site checks all pass (authorship 98.8%). Counts from round 3 (cutoff 05:00 ICT). Quota: 6 entries per UTC day.
 
+- 09:25 ROUND 3 RESULT: baseline 313 / 12,553 (score 672124). Final heat seats = top 200 of round 3, so the baseline is CUT. Any NEW entry has no round verdict and goes into the final heat unrated (RULES: "every entry the dev board does not rate … goes on too"). Neighbours 308–318 all advertise far more content in title and shots (50–144 differences, 8–18 scenes). Gap = depth: we ship 2 plates / 20 diffs. Plan: G3b (plates 3–6 from Codex edits) by 10:20 ICT, resubmit before 11:00 with a title stating true totals.
+
 ## Log
 | Time ICT | Milestone | Commit | Notes | Tests | Known defects |
 |---|---|---|---|---|---|
